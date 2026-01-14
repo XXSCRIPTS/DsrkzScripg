@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DARKZSCRIPTS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #000; color: #e4e4e7; margin: 0; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .preview-window { background: #0d0d0d; border: 1px solid #222; border-radius: 8px; overflow: hidden; min-height: 440px; box-shadow: 0 0 20px rgba(255,255,255,0.03); }
+    .titlebar { background: #111; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1a1a1a; flex-wrap: wrap; gap: 10px; }
+    .traffic .dot { width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; }
+    .card { background: #0a0a0a; border: 1px solid #1a1a1a; border-radius: 6px; padding: 16px; }
+    .palette-item { background: #111; border: 1px solid #222; padding: 12px 8px; text-align: center; cursor: pointer; border-radius: 4px; font-size: 0.9rem; color: #ccc; transition: all 0.15s; }
+    .palette-item:hover { background: #1a1a1a; color: #fff; border-color: #333; }
+    .element { background: #111; border: 1px solid #222; border-radius: 4px; padding: 12px; margin: 8px 0; color: #ddd; font-size: 0.9rem; }
+    .tab-name { cursor: pointer; padding: 6px 14px; border-radius: 4px; color: #aaa; font-size: 0.95rem; margin-right: 10px; transition: all 0.4s; }
+    .tab-name:hover { background: #222; color: #fff; }
+    .tab-name.active {
+      background: linear-gradient(90deg, #ffffff, #dddddd, #ffffff);
+      background-size: 200% 100%;
+      animation: shine 4s linear infinite;
+      color: #000;
+      font-weight: 600;
+    }
+    @keyframes shine {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .edit-btn { font-size: 0.8rem; background: #222; color: #ccc; border: none; padding: 4px 12px; border-radius: 4px; cursor: pointer; margin-top: 8px; display: block; }
+    .edit-btn:hover { background: #333; color: #fff; }
+    #editModal, #codeModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 9999; align-items: center; justify-content: center; }
+    .modal-box { background: #000; border: 1px solid #222; border-radius: 8px; width: 90%; max-width: 600px; padding: 24px; }
+    .input-field { background: #111; border: 1px solid #333; color: white; padding: 10px; border-radius: 4px; width: 100%; margin-bottom: 16px; font-family: 'JetBrains Mono', monospace; }
+    .btn-gray { background: #222; color: white; border: 1px solid #444; padding: 10px 20px; border-radius: 4px; cursor: pointer; }
+    .btn-gray:hover { background: #333; }
+  </style>
+</head>
+<body>
+
+<div class="max-w-7xl mx-auto p-4 md:p-6">
+  <nav class="flex border-b border-[#1a1a1a] mb-8 overflow-x-auto">
+    <button class="tab-btn px-6 py-4 font-medium text-gray-400 hover:text-white border-b-2 border-transparent hover:border-gray-400 active whitespace-nowrap" data-tab="home">Home</button>
+    <button class="tab-btn px-6 py-4 font-medium text-gray-400 hover:text-white border-b-2 border-transparent hover:border-gray-400 whitespace-nowrap" data-tab="builder">UI Builder</button>
+    <button class="tab-btn px-6 py-4 font-medium text-gray-400 hover:text-white border-b-2 border-transparent hover:border-gray-400 whitespace-nowrap" data-tab="obfuscation">Obfuscation</button>
+  </nav>
+
+  <!-- Home -->
+  <div id="home" class="tab-content">
+    <h1 class="text-3xl font-bold mb-8 text-white">DARKZSCRIPTS Dashboard</h1>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+      <div class="card text-center">
+        <h3 class="text-gray-500 mb-2">Total Scripts Protected</h3>
+        <p class="text-4xl font-bold text-white">0</p>
+      </div>
+      <div class="card text-center">
+        <h3 class="text-gray-500 mb-2">Encryption Standard</h3>
+        <p class="text-4xl font-bold text-white">LZ-AES</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="card">
+        <h3 class="text-lg font-semibold mb-4 text-white">&lt;&gt; Recent Scripts</h3>
+        <p class="text-center text-gray-600 py-20">No scripts found.</p>
+      </div>
+      <div class="card">
+        <h3 class="text-lg font-semibold mb-4 text-white">🌐 Active Webhooks</h3>
+        <p class="text-center text-gray-600 py-20">Create your first proxy</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- UI Builder -->
+  <div id="builder" class="tab-content hidden">
+    <h1 class="text-3xl font-bold mb-6 text-white">DARKZSCRIPTS UI Builder</h1>
+    <div class="flex border-b border-[#1a1a1a] mb-6">
+      <button class="sub-tab-btn px-6 py-3 font-medium text-gray-400 hover:text-white border-b-2 border-transparent hover:border-gray-400 active" data-sub="windui">WindUI</button>
+      <button class="sub-tab-btn px-6 py-3 font-medium text-gray-400 hover:text-white border-b-2 border-transparent hover:border-gray-400" data-sub="neverlose">Neverlose</button>
+    </div>
+
+    <!-- WindUI -->
+    <div id="windui" class="sub-content">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div class="lg:col-span-1 space-y-6">
+          <div class="card">
+            <h2 class="text-lg font-semibold mb-4 text-white">SETTINGS</h2>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm text-gray-500 mb-1">WINDOW TITLE</label>
+                <input id="w_title" type="text" value="DarkzScripts" class="w-full bg-[#0a0a0a] border border-[#222] rounded px-3 py-2 text-white focus:border-gray-400 outline-none">
+              </div>
+              <div>
+                <label class="block text-sm text-gray-500 mb-1">FOLDER NAME</label>
+                <input id="w_folder" type="text" value="DarkzScripts" class="w-full bg-[#0a0a0a] border border-[#222] rounded px-3 py-2 text-white">
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-lg font-semibold text-white">TABS</h2>
+              <button id="w_addTabBtn" class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded text-white font-bold">+</button>
+            </div>
+            <div id="w_tabsList" class="space-y-3 max-h-80 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2">
+          <div class="preview-window">
+            <div class="titlebar">
+              <div class="flex items-center gap-3">
+                <div class="traffic flex">
+                  <div class="dot red"></div>
+                  <div class="dot yellow"></div>
+                  <div class="dot green"></div>
+                </div>
+              </div>
+              <div id="w_tabNames" class="flex gap-3 flex-wrap"></div>
+              <span class="text-gray-500 text-sm">Running</span>
+            </div>
+            <div id="w_previewContent" class="p-6"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-1">
+          <div class="card">
+            <h2 class="text-lg font-semibold mb-4 text-white">Elements</h2>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="palette-item" data-type="Button">Button</div>
+              <div class="palette-item" data-type="Toggle">Toggle</div>
+              <div class="palette-item" data-type="Slider">Slider</div>
+              <div class="palette-item" data-type="Input">Input</div>
+              <div class="palette-item" data-type="Section">Section</div>
+              <div class="palette-item" data-type="Colorpicker">Colorpicker</div>
+              <div class="palette-item" data-type="Keybind">Keybind</div>
+            </div>
+            <button id="w_viewCodeBtn" class="mt-6 w-full bg-gray-700 hover:bg-gray-600 py-3 rounded font-medium text-white">View Code</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Neverlose -->
+    <div id="neverlose" class="sub-content hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div class="lg:col-span-1 space-y-6">
+          <div class="card">
+            <h2 class="text-lg font-semibold mb-4 text-white">SETTINGS</h2>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm text-gray-500 mb-1">WINDOW TITLE</label>
+                <input id="n_title" type="text" value="DarkzScripts" class="w-full bg-[#0a0a0a] border border-[#222] rounded px-3 py-2 text-white">
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="n_keysys" type="checkbox" class="w-4 h-4 accent-gray-500" checked>
+                <label class="text-sm text-gray-400">KeySystem Enabled</label>
+              </div>
+              <div id="n_keyInputDiv">
+                <label class="block text-sm text-gray-500 mb-1">Key(s) (comma separated)</label>
+                <input id="n_keytext" type="text" value="Beta,Test" class="w-full bg-[#0a0a0a] border border-[#222] rounded px-3 py-2 text-white">
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-lg font-semibold text-white">TABS</h2>
+              <button id="n_addTabBtn" class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded text-white font-bold">+</button>
+            </div>
+            <div id="n_tabsList" class="space-y-3 max-h-80 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2">
+          <div class="preview-window">
+            <div class="titlebar">
+              <div class="flex items-center gap-3">
+                <div class="traffic flex">
+                  <div class="dot red"></div>
+                  <div class="dot yellow"></div>
+                  <div class="dot green"></div>
+                </div>
+              </div>
+              <div id="n_tabNames" class="flex gap-3 flex-wrap"></div>
+              <span class="text-gray-500 text-sm">Running</span>
+            </div>
+            <div id="n_previewContent" class="p-6"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-1">
+          <div class="card">
+            <h2 class="text-lg font-semibold mb-4 text-white">Elements</h2>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="palette-item" data-type="Toggle">Toggle</div>
+              <div class="palette-item" data-type="Slider">Slider</div>
+              <div class="palette-item" data-type="Button">Button</div>
+              <div class="palette-item" data-type="TextBox">TextBox</div>
+              <div class="palette-item" data-type="Dropdown">Dropdown</div>
+              <div class="palette-item" data-type="Colorpicker">Colorpicker</div>
+              <div class="palette-item" data-type="Bind">Bind</div>
+              <div class="palette-item" data-type="Notify">Notify</div>
+            </div>
+            <button id="n_viewCodeBtn" class="mt-6 w-full bg-gray-700 hover:bg-gray-600 py-3 rounded font-medium text-white">View Code</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Obfuscation -->
+  <div id="obfuscation" class="tab-content hidden">
+    <h1 class="text-3xl font-bold mb-6 text-white">DARKZSCRIPTS Obfuscator</h1>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card">
+        <h2 class="text-xl font-bold text-white mb-4">Input Script</h2>
+        <textarea id="inputScript" class="w-full h-[500px] bg-black border border-[#222] rounded p-4 mono text-gray-300 resize-y font-mono text-sm" placeholder="Paste your Lua script here..."></textarea>
+        <div class="mt-4 flex flex-wrap gap-3">
+          <button id="obfuscateBtn" class="bg-gray-700 hover:bg-gray-600 px-6 py-3 rounded font-medium text-white">Obfuscate</button>
+          <button id="clearInputBtn" class="bg-gray-800 hover:bg-gray-700 px-5 py-3 rounded text-gray-300">Clear</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="text-xl font-bold text-white mb-4">Obfuscated Output</h2>
+        <textarea id="outputScript" class="w-full h-[500px] bg-black border border-[#222] rounded p-4 mono text-green-300 resize-y font-mono text-sm" readonly placeholder="Obfuscated code will appear here..."></textarea>
+        <div class="mt-4 flex flex-wrap gap-3">
+          <button id="copyOutputBtn" class="bg-gray-700 hover:bg-gray-600 px-6 py-3 rounded font-medium text-white">Copy</button>
+          <button id="downloadOutputBtn" class="bg-gray-700 hover:bg-gray-600 px-6 py-3 rounded font-medium text-white">Download .lua</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal">
+  <div class="modal-box">
+    <h2 class="text-xl font-bold text-white mb-4">Edit Element</h2>
+    <label class="block text-sm text-gray-400 mb-1">Element Name / Label</label>
+    <input id="editName" type="text" class="input-field" placeholder="e.g. God Mode">
+    <label class="block text-sm text-gray-400 mb-1 mt-4">Callback Code</label>
+    <textarea id="editCallback" class="input-field h-40 resize-y mono text-sm" placeholder="function(v) print('Toggled:', v) end"></textarea>
+    <div class="mt-6 flex gap-4">
+      <button id="saveEditBtn" class="btn-gray flex-1">Save</button>
+      <button id="closeEditBtn" class="btn-gray flex-1">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Code Modal -->
+<div id="codeModal">
+  <div id="codeContent">
+    <div id="codeHeader">
+      <h2 class="text-xl font-bold text-white">Generated Code</h2>
+      <button id="closeModalBtn" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+    </div>
+    <pre id="codeDisplay" class="mono"></pre>
+    <div class="p-4 border-t border-[#222] flex gap-4">
+      <button id="copyCodeBtn" class="btn-gray flex-1">Copy</button>
+      <button id="downloadCodeBtn" class="btn-gray flex-1">Download .lua</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Global state
+let windTabs = [{ name: "Main", elements: [] }];
+let selectedWindTab = 0;
+
+let neverTabs = [{ name: "Main", elements: [] }];
+let selectedNeverTab = 0;
+
+let currentEdit = { builder: '', tabIdx: -1, elIdx: -1 };
+
+// Tab / sub-tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active', 'border-gray-400', 'text-white'));
+    btn.classList.add('active', 'border-gray-400', 'text-white');
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+    document.getElementById(btn.dataset.tab).classList.remove('hidden');
+  });
+});
+
+document.querySelectorAll('.sub-tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active', 'border-gray-400'));
+    btn.classList.add('active', 'border-gray-400');
+    document.querySelectorAll('.sub-content').forEach(c => c.classList.add('hidden'));
+    document.getElementById(btn.dataset.sub).classList.remove('hidden');
+  });
+});
+
+// WindUI - Render tabs list
+function renderWindTabsList() {
+  const list = document.getElementById('w_tabsList');
+  list.innerHTML = '';
+  windTabs.forEach((tab, i) => {
+    const div = document.createElement('div');
+    div.className = `p-3 rounded border cursor-pointer flex justify-between items-center text-sm ${i === selectedWindTab ? 'border-gray-400 bg-[#111]' : 'border-[#1a1a1a] bg-[#0a0a0a]'}`;
+    div.innerHTML = `
+      <div>
+        <div class="text-white">${tab.name}</div>
+        <div class="text-xs text-gray-600">${tab.elements.length} elements</div>
+      </div>
+      <button class="text-gray-500 hover:text-red-400 text-xs" onclick="event.stopPropagation(); deleteWindTab(${i})">×</button>
+    `;
+    div.onclick = () => { selectedWindTab = i; renderWindTabNames(); renderWindPreview(); };
+    list.appendChild(div);
+  });
+}
+
+// WindUI - Render tabs in preview titlebar
+function renderWindTabNames() {
+  const container = document.getElementById('w_tabNames');
+  container.innerHTML = '';
+  windTabs.forEach((tab, i) => {
+    const span = document.createElement('span');
+    span.className = `tab-name ${i === selectedWindTab ? 'active' : ''}`;
+    span.textContent = tab.name;
+    span.onclick = () => { selectedWindTab = i; renderWindTabNames(); renderWindPreview(); };
+    container.appendChild(span);
+  });
+}
+
+// WindUI - Render preview content
+function renderWindPreview() {
+  const content = document.getElementById('w_previewContent');
+  content.innerHTML = '';
+  if (windTabs.length === 0) {
+    content.innerHTML = '<p class="text-gray-600 mt-32 text-center">Click + to add a tab</p>';
+    return;
+  }
+  if (selectedWindTab < 0 || selectedWindTab >= windTabs.length) selectedWindTab = 0;
+  const tab = windTabs[selectedWindTab];
+  let html = `<h3 class="text-white text-lg mb-4">${tab.name}</h3>`;
+  if (tab.elements.length === 0) {
+    html += '<p class="text-gray-600 mt-20 text-center">Add elements from the right panel</p>';
+  } else {
+    tab.elements.forEach((el, idx) => {
+      let elHtml = '';
+      const name = el.name || el.type;
+      if (el.type === 'Button') elHtml = `<button class="bg-gray-700 w-full py-2.5 rounded text-white text-sm">${name}</button>`;
+      else if (el.type === 'Toggle') elHtml = `<div class="flex justify-between items-center"><span class="text-gray-300">${name}</span><div class="w-10 h-5 bg-gray-700 rounded-full"><div class="w-4 h-4 bg-gray-300 rounded-full ml-1 mt-0.5"></div></div></div>`;
+      else if (el.type === 'Slider') elHtml = `<div class="text-gray-300">${name}<div class="h-2 bg-gray-800 rounded-full mt-2"><div class="h-2 bg-gray-500 rounded-full w-3/5"></div></div></div>`;
+      else if (el.type === 'Input') elHtml = `<input type="text" placeholder="${name}" class="w-full bg-[#000] border border-[#222] rounded px-3 py-2 mt-1 text-gray-300">`;
+      else if (el.type === 'Section') elHtml = `<div class="font-bold border-b border-[#222] pb-2 mb-3 text-white">${name}</div>`;
+      else if (el.type === 'Colorpicker') elHtml = `<div class="flex justify-between"><span class="text-gray-300">${name}</span><div class="w-8 h-8 bg-gradient-to-br from-gray-400 to-gray-600 rounded"></div></div>`;
+      else if (el.type === 'Keybind') elHtml = `<div class="flex justify-between"><span class="text-gray-300">${name}</span><kbd class="bg-gray-800 px-2 py-1 rounded text-xs">CTRL+K</kbd></div>`;
+      html += `<div class="element">${elHtml}<button class="edit-btn" onclick="editElement('windui', ${selectedWindTab}, ${idx})">Edit</button></div>`;
+    });
+  }
+  content.innerHTML = html;
+}
+
+// Neverlose - Render tabs list
+function renderNeverTabsList() {
+  const list = document.getElementById('n_tabsList');
+  list.innerHTML = '';
+  neverTabs.forEach((tab, i) => {
+    const div = document.createElement('div');
+    div.className = `p-3 rounded border cursor-pointer flex justify-between items-center text-sm ${i === selectedNeverTab ? 'border-gray-400 bg-[#111]' : 'border-[#1a1a1a] bg-[#0a0a0a]'}`;
+    div.innerHTML = `
+      <div>
+        <div class="text-white">${tab.name}</div>
+        <div class="text-xs text-gray-600">${tab.elements.length} elements</div>
+      </div>
+      <button class="text-gray-500 hover:text-red-400 text-xs" onclick="event.stopPropagation(); deleteNeverTab(${i})">×</button>
+    `;
+    div.onclick = () => { selectedNeverTab = i; renderNeverTabNames(); renderNeverPreview(); };
+    list.appendChild(div);
+  });
+}
+
+// Neverlose - Render tabs in preview titlebar
+function renderNeverTabNames() {
+  const container = document.getElementById('n_tabNames');
+  container.innerHTML = '';
+  neverTabs.forEach((tab, i) => {
+    const span = document.createElement('span');
+    span.className = `tab-name ${i === selectedNeverTab ? 'active' : ''}`;
+    span.textContent = tab.name;
+    span.onclick = () => { selectedNeverTab = i; renderNeverTabNames(); renderNeverPreview(); };
+    container.appendChild(span);
+  });
+}
+
+// Neverlose - Render preview content
+function renderNeverPreview() {
+  const content = document.getElementById('n_previewContent');
+  content.innerHTML = '';
+  if (neverTabs.length === 0) {
+    content.innerHTML = '<p class="text-gray-600 mt-32 text-center">Click + to add a tab</p>';
+    return;
+  }
+  if (selectedNeverTab < 0 || selectedNeverTab >= neverTabs.length) selectedNeverTab = 0;
+  const tab = neverTabs[selectedNeverTab];
+  let html = `<h3 class="text-white text-lg mb-4">${tab.name}</h3>`;
+  if (tab.elements.length === 0) {
+    html += '<p class="text-gray-600 mt-20 text-center">Add elements from the right panel</p>';
+  } else {
+    tab.elements.forEach((el, idx) => {
+      let elHtml = '';
+      const name = el.name || el.type;
+      if (el.type === 'Toggle') elHtml = `<div class="flex justify-between"><span class="text-gray-300">${name}</span><div class="w-10 h-5 bg-gray-700 rounded-full"><div class="w-4 h-4 bg-gray-300 rounded-full ml-1 mt-0.5"></div></div></div>`;
+      else if (el.type === 'Slider') elHtml = `<div class="text-gray-300">${name}<div class="h-2 bg-gray-800 rounded-full mt-2"><div class="h-2 bg-gray-500 rounded-full w-3/5"></div></div></div>`;
+      else if (el.type === 'Button') elHtml = `<button class="bg-gray-700 w-full py-2.5 rounded text-white text-sm">${name}</button>`;
+      else if (el.type === 'TextBox') elHtml = `<input type="text" placeholder="${name}" class="w-full bg-[#000] border border-[#222] rounded px-3 py-2 mt-1 text-gray-300">`;
+      else if (el.type === 'Dropdown') elHtml = `<select class="w-full bg-[#111] border border-[#222] rounded px-3 py-2 text-gray-300"><option>${name}</option></select>`;
+      else if (el.type === 'Colorpicker') elHtml = `<div class="flex justify-between"><span class="text-gray-300">${name}</span><div class="w-8 h-8 bg-gradient-to-br from-gray-400 to-gray-600 rounded"></div></div>`;
+      else if (el.type === 'Bind') elHtml = `<div class="flex justify-between"><span class="text-gray-300">${name}</span><kbd class="bg-gray-800 px-2 py-1 rounded text-xs">RIGHT SHIFT</kbd></div>`;
+      else if (el.type === 'Notify') elHtml = `<div class="bg-gray-800 p-3 rounded text-center text-sm">Notify: ${name}</div>`;
+      html += `<div class="element">${elHtml}<button class="edit-btn" onclick="editElement('neverlose', ${selectedNeverTab}, ${idx})">Edit</button></div>`;
+    });
+  }
+  content.innerHTML = html;
+}
+
+// Add tab functions
+document.getElementById('w_addTabBtn').onclick = () => {
+  const name = prompt("Tab name:", "Main") || "Main";
+  windTabs.push({ name, elements: [] });
+  renderWindTabsList();
+  selectedWindTab = windTabs.length - 1;
+  renderWindTabNames();
+  renderWindPreview();
+};
+
+document.getElementById('n_addTabBtn').onclick = () => {
+  const name = prompt("Tab name:", "Main") || "Main";
+  neverTabs.push({ name, elements: [] });
+  renderNeverTabsList();
+  selectedNeverTab = neverTabs.length - 1;
+  renderNeverTabNames();
+  renderNeverPreview();
+};
+
+// Delete tab functions
+function deleteWindTab(i) {
+  if (confirm("Delete tab?")) {
+    windTabs.splice(i, 1);
+    if (selectedWindTab >= windTabs.length) selectedWindTab = windTabs.length - 1;
+    renderWindTabsList();
+    renderWindTabNames();
+    renderWindPreview();
+  }
+}
+
+function deleteNeverTab(i) {
+  if (confirm("Delete tab?")) {
+    neverTabs.splice(i, 1);
+    if (selectedNeverTab >= neverTabs.length) selectedNeverTab = neverTabs.length - 1;
+    renderNeverTabsList();
+    renderNeverTabNames();
+    renderNeverPreview();
+  }
+}
+
+// Add element for WindUI
+document.querySelectorAll('#windui .palette-item').forEach(item => {
+  item.addEventListener('click', () => {
+    if (windTabs.length === 0) return alert("Add a tab first");
+    const type = item.dataset.type;
+    const name = prompt(`Name for ${type}:`, type) || type;
+    windTabs[selectedWindTab].elements.push({ type, name, callback: '' });
+    renderWindPreview();
+  });
+});
+
+// Add element for Neverlose
+document.querySelectorAll('#neverlose .palette-item').forEach(item => {
+  item.addEventListener('click', () => {
+    if (neverTabs.length === 0) return alert("Add a tab first");
+    const type = item.dataset.type;
+    const name = prompt(`Name for ${type}:`, type) || type;
+    neverTabs[selectedNeverTab].elements.push({ type, name, callback: '' });
+    renderNeverPreview();
+  });
+});
+
+// Edit element
+function editElement(builder, tabIdx, elIdx) {
+  currentEdit = { builder, tabIdx, elIdx };
+  const tabs = builder === 'windui' ? windTabs : neverTabs;
+  const el = tabs[tabIdx].elements[elIdx];
+  document.getElementById('editName').value = el.name || el.type;
+  document.getElementById('editCallback').value = el.callback || '';
+  document.getElementById('editModal').style.display = 'flex';
+}
+
+document.getElementById('saveEditBtn').onclick = () => {
+  const { builder, tabIdx, elIdx } = currentEdit;
+  const tabs = builder === 'windui' ? windTabs : neverTabs;
+  const el = tabs[tabIdx].elements[elIdx];
+  el.name = document.getElementById('editName').value.trim() || el.type;
+  el.callback = document.getElementById('editCallback').value.trim();
+  document.getElementById('editModal').style.display = 'none';
+  if (builder === 'windui') renderWindPreview();
+  else renderNeverPreview();
+};
+
+document.getElementById('closeEditBtn').onclick = () => document.getElementById('editModal').style.display = 'none';
+
+// View Code - WindUI
+document.getElementById('w_viewCodeBtn').onclick = () => {
+  let code = `local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()\n\n`;
+  code += `local Window = WindUI:CreateWindow({ Title = "${document.getElementById('w_title').value.trim() || 'DarkzScripts'}", Theme = "Dark" })\n\n`;
+  windTabs.forEach((tab, i) => {
+    code += `local Tab${i} = Window:CreateTab("${tab.name}")\n`;
+    tab.elements.forEach(el => {
+      let cb = el.callback || 'function(v) -- your code end';
+      if (!cb.startsWith('function')) cb = `function(v) ${cb} end`;
+      code += `  Tab${i}:Create${el.type}("${el.name}", false, ${cb})\n`;
+    });
+  });
+  document.getElementById('codeDisplay').textContent = code;
+  document.getElementById('codeModal').style.display = 'flex';
+};
+
+// View Code - Neverlose
+document.getElementById('n_viewCodeBtn').onclick = () => {
+  const title = document.getElementById('n_title').value.trim() || "DarkzScripts";
+  const keysys = document.getElementById('n_keysys').checked;
+  const keys = document.getElementById('n_keytext').value.split(',').map(k => `"${k.trim()}"`).join(', ');
+
+  let code = `local Neverlose_Main = loadstring(game:HttpGet"https://github.com/Mana42138/Neverlose-UI/blob/main/Source.lua")()\n`;
+  code += `local Win = Neverlose_Main:Window({\n  Title = "${title}",\n  CFG = "DarkzScripts"`;
+  if (keysys) {
+    code += `,\n  External = {\n    KeySystem = true,\n    Key = { ${keys} }\n  }`;
+  }
+  code += `\n})\n\n`;
+
+  neverTabs.forEach(tab => {
+    code += `local TabSection = Win:TSection("${tab.name}")\n`;
+    code += `local Tab = TabSection:Tab("Main")\n`;
+    code += `local Sec = Tab:Section("Main Section")\n\n`;
+    tab.elements.forEach(el => {
+      let cb = el.callback || 'function(v) print(v) end';
+      if (!cb.startsWith('function')) cb = `function(v) ${cb} end`;
+      if (el.type === 'Toggle') code += `Sec:Toggle("${el.name}", ${cb})\n`;
+      else if (el.type === 'Slider') code += `Sec:Slider("${el.name}", 1, 500, 50, ${cb})\n`;
+      else if (el.type === 'Button') code += `Sec:Button("${el.name}", ${cb})\n`;
+      else if (el.type === 'TextBox') code += `Sec:TextBox("${el.name}", ${cb})\n`;
+      else if (el.type === 'Dropdown') code += `Sec:Dropdown("${el.name}", {"Option1", "Option2"}, ${cb})\n`;
+      else if (el.type === 'Colorpicker') code += `Sec:Colorpicker("${el.name}", Color3.fromRGB(255,255,255), ${cb})\n`;
+      else if (el.type === 'Bind') code += `Sec:Bind("${el.name}", ${cb}, {key = Enum.KeyCode.RightShift})\n`;
+      else if (el.type === 'Notify') code += `Neverlose_Main:Notify({Title = "Notify", Text = "${el.name}", Time = 2})\n`;
+    });
+  });
+
+  document.getElementById('codeDisplay').textContent = code;
+  document.getElementById('codeModal').style.display = 'flex';
+};
+
+// Obfuscate button
+document.getElementById('obfuscateBtn').onclick = () => {
+  const input = document.getElementById('inputScript').value.trim();
+  if (!input) return alert('Paste Lua code first!');
+  const obfuscated = obfuscateLua(input);
+  document.getElementById('outputScript').value = obfuscated;
+};
+
+function obfuscateLua(code) {
+  // Basic obfuscation - rename vars, encrypt strings, junk code
+  code = code.replace(/--.*$/gm, '').trim();
+  const varMap = new Map();
+  code = code.replace(/\blocal\s+([a-zA-Z_]\w*)\b/g, (m, n) => {
+    if (!varMap.has(n)) varMap.set(n, '_0x' + Math.random().toString(36).slice(2, 8));
+    return `local ${varMap.get(n)}`;
+  });
+  varMap.forEach((newN, oldN) => code = code.replace(new RegExp(`\\b${oldN}\\b`, 'g'), newN));
+  code = code.replace(/"([^"\\]*(?:\\.[^"\\]*)*)"/g, (m, c) => c.length < 4 ? m : `"${btoa(c)}"`);
+  let lines = code.split('\n');
+  const newLines = [];
+  lines.forEach(l => {
+    newLines.push(l);
+    if (Math.random() > 0.6 && l.trim()) newLines.push('  local _ = math.random(); if _ > 1 then end;');
+  });
+  code = newLines.join('\n');
+  return `-- Obfuscated by DARKZSCRIPTS\n${code}`;
+}
+
+// Modal controls
+document.getElementById('closeModalBtn').onclick = () => document.getElementById('codeModal').style.display = 'none';
+document.getElementById('copyCodeBtn').onclick = () => {
+  navigator.clipboard.writeText(document.getElementById('codeDisplay').textContent).then(() => alert('Copied!'));
+};
+document.getElementById('downloadCodeBtn').onclick = () => {
+  const text = document.getElementById('codeDisplay').textContent;
+  const blob = new Blob([text], {type: 'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'darkzscripts.lua';
+  a.click();
+};
+
+// Init
+renderWindTabsList();
+renderWindTabNames();
+renderWindPreview();
+
+renderNeverTabsList();
+renderNeverTabNames();
+renderNeverPreview();
+</script>
+</body>
+</html>
